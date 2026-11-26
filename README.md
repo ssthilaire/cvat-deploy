@@ -54,6 +54,8 @@ again. Back up first (see below).
 ## Back up
 
 Annotations, users and uploaded images are stored in Docker volumes
-(`cvat_db`, `cvat_data`, …) on the VM disk, not in any image. Take regular
-disk snapshots from your cloud provider, or follow
+(`cvat_cvat_db`, `cvat_cvat_data`, …), not in any image. They are on a
+separate data disk if you followed step 5 of [SETUP.md](SETUP.md), otherwise
+on the VM's boot disk. Take regular snapshots of that disk from your cloud
+provider, or follow
 https://docs.cvat.ai/docs/administration/community/advanced/backup_guide/.

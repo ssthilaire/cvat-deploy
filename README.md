@@ -20,7 +20,7 @@ admin account that creates the labellers' accounts.
 ## Deploy
 
 ```bash
-git clone --single-branch -b cloud-deploy https://github.com/ssthilaire/cvat.git cvat-deploy
+git clone https://github.com/ssthilaire/cvat-deploy.git
 cd cvat-deploy
 cp .env.example .env
 nano .env                 # set CVAT_HOST, ACME_EMAIL, CVAT_ADMIN_PASSWORD, ...

@@ -52,7 +52,7 @@ exit                              # log out, then SSH back in for the group to a
 sudo apt-get install -y git
 
 # the deployment files (deploy.sh downloads CVAT itself later)
-git clone --single-branch -b cloud-deploy https://github.com/ssthilaire/cvat.git cvat-deploy
+git clone https://github.com/ssthilaire/cvat-deploy.git
 cd cvat-deploy
 ```
 

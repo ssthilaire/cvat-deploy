@@ -1,0 +1,41 @@
+# Compose override: disable public self-registration in CVAT.
+#
+# CVAT has no setting to turn off sign-up, so this override makes Traefik
+# answer 403 Forbidden to every request for /api/auth/register before it
+# reaches the CVAT server. Logging in, password changes and every other API
+# call are unaffected. Accounts are created by an admin instead (Django admin
+# at https://<CVAT_HOST>/admin, or the create-admin step in deploy.sh).
+#
+# The "Create an account" link still appears on the login page, but
+# submitting the form fails.
+#
+# Use it as the last -f file, after docker-compose.yml (and
+# docker-compose.https.yml when serving HTTPS). deploy.sh does this for you.
+
+services:
+  cvat_server:
+    labels:
+      # Middleware that only allows requests coming from inside the Traefik
+      # container itself, i.e. it rejects every real client with 403.
+      # It checks the TCP peer address, not X-Forwarded-For, so it cannot be
+      # bypassed with spoofed headers.
+      traefik.http.middlewares.cvat-deny-all.ipallowlist.sourcerange: "127.0.0.1/32"
+
+      # Plain HTTP entrypoint (used when HTTPS is not enabled).
+      traefik.http.routers.cvat-no-signup.rule:
+        Host(`${CVAT_HOST:-localhost}`) && PathPrefix(`/api/auth/register`)
+      traefik.http.routers.cvat-no-signup.entrypoints: web
+      traefik.http.routers.cvat-no-signup.priority: "10000"
+      traefik.http.routers.cvat-no-signup.middlewares: cvat-deny-all
+      traefik.http.routers.cvat-no-signup.service: cvat
+
+      # HTTPS entrypoint (created by docker-compose.https.yml). Without
+      # HTTPS enabled, Traefik logs that this entrypoint does not exist and
+      # skips the router, which is harmless.
+      traefik.http.routers.cvat-no-signup-https.rule:
+        Host(`${CVAT_HOST:-localhost}`) && PathPrefix(`/api/auth/register`)
+      traefik.http.routers.cvat-no-signup-https.entrypoints: websecure
+      traefik.http.routers.cvat-no-signup-https.tls: "true"
+      traefik.http.routers.cvat-no-signup-https.priority: "10000"
+      traefik.http.routers.cvat-no-signup-https.middlewares: cvat-deny-all
+      traefik.http.routers.cvat-no-signup-https.service: cvat

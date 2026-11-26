@@ -1,0 +1,3 @@
+# Secrets and the CVAT checkout that deploy.sh clones on the VM
+.env
+cvat/
